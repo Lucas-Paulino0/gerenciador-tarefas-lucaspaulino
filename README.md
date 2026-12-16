@@ -1,59 +1,63 @@
-# GerenciadorTarefasLucaspaulino
+# Gerenciador de Tarefas
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Projeto da capacitação 2026.2 da área de Desktop da Asimov Jr., construído em Angular a partir da Semana 5. Ele evolui a cada semana até o Projeto Final.
 
-## Development server
+**Link publicado:** [lucas-paulino0.github.io/gerenciador-tarefas-lucaspaulino](https://lucas-paulino0.github.io/gerenciador-tarefas-lucaspaulino/)
 
-To start a local development server, run:
+## Semana 05 - Angular Pt.1 (v1)
+
+### O que foi feito
+
+- Projeto criado com o Angular CLI, com componentes standalone e Tailwind CSS configurado pelo próprio CLI.
+- **Criar, listar, concluir e remover tarefas**, com os dados em memória.
+- **Duas rotas:** `/tarefas` (lista) e `/tarefas/:id` (detalhe), com navegação pelo `routerLink`.
+- Modelagem reaproveitada da Semana 3 (enums `Status` e `Prioridade`, interface `Tarefa`) e design system da Semana 4 (tokens no `@theme` e componentes `.btn`, `.card`, `.input` e `.badge` em `src/styles.css`).
+
+### Onde está cada requisito
+
+| Requisito | Onde |
+|---|---|
+| 4+ componentes reutilizáveis | `components/`: `Badge`, `TarefaForm`, `TarefaItem` e `FiltroStatusComponent` |
+| 2 rotas com navegação | `app.routes.ts` + `pages/lista` e `pages/detalhe` |
+| `@Input` e `@Output` | `TarefaItem` recebe a tarefa (`@Input`) e emite `concluir` e `remover` (`@Output`); `TarefaForm` emite `criar`; `FiltroStatusComponent` tem `@Input filtro` + `@Output filtroChange` |
+| Interpolação | `{{ tarefa.titulo }}`, `{{ resumo().total }}` |
+| Property binding | `[tarefa]`, `[checked]`, `[disabled]`, `[class.line-through]` |
+| Event binding | `(click)`, `(change)`, `(ngSubmit)`, `(criar)` |
+| Two-way binding | `[(ngModel)]` no formulário e `[(filtro)]` no filtro, que é um componente próprio |
+| `@if` / `@for` | `@for ... track tarefa.id` com `@empty` na lista; `@if` no detalhe e nos selos |
+| Pipe | `date` (datas) e o pipe customizado `situacaoPrazo` |
+| Tailwind configurado | `src/styles.css` + `.postcssrc.json` |
+
+### Bônus
+
+- **Pipe customizado:** `pipes/situacao-prazo-pipe.ts` transforma uma tarefa no texto do selo ("Vence hoje", "Vence em 3 dias", "Atrasada há 2 dias").
+- **Filtro por status:** todas, pendentes, concluídas e atrasadas.
+- **Estado com Signals:** `state/tarefas-state.ts` guarda as tarefas num `signal` e o resumo num `computed`; na lista, o filtro é um `signal` local e as tarefas visíveis são um `computed`.
+
+### Visão única: prazos com detecção de atraso
+
+A visão única da Semana 3 virou um pipe Angular. Cada tarefa pode ter prazo, e a situação dele é calculada a partir da data, nunca guardada: selo amarelo quando vence hoje ou em breve, vermelho e com o card destacado quando está atrasada. Há também um filtro só de atrasadas. Uma tarefa concluída nunca conta como atrasada.
+
+**Onde está no código:** `utils/prazo.ts` (`calcularSituacao`), `pipes/situacao-prazo-pipe.ts` e o uso em `components/tarefa-item/tarefa-item.ts` e `pages/detalhe/detalhe.ts`.
+
+### Decisões
+
+- **Estado num módulo com Signals, e não num service:** a lista e o detalhe precisam ver os mesmos dados. Na Semana 6, o requisito é justamente mover essa lógica para um service com injeção de dependência, e este arquivo é o ponto de partida.
+- **Componentes sem acesso ao estado:** `TarefaItem` e `TarefaForm` só recebem dados e emitem eventos. Quem altera o estado é a página. Isso deixa cada componente com uma responsabilidade só.
+- **`withHashLocation()`:** as URLs ficam como `/#/tarefas/1`. Sem isso, recarregar a página do detalhe no GitHub Pages daria 404, porque o Pages não sabe redirecionar rotas do Angular.
+- **`withComponentInputBinding()`:** o `:id` da rota chega direto como `@Input` no componente de detalhe.
+
+### Como rodar
+
+Requer Node.js 20 ou mais recente.
 
 ```bash
-ng serve
+npm install
+npm start          # http://localhost:4200
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Build de produção:
 
 ```bash
-ng generate component component-name
+npm run build
 ```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
