@@ -1,10 +1,12 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes)
-  ]
+    // withComponentInputBinding: o :id da rota chega como @Input no componente.
+    // withHashLocation: URLs com # (ex.: /#/tarefas/1), para funcionar no GitHub Pages ao recarregar.
+    provideRouter(routes, withComponentInputBinding(), withHashLocation()),
+  ],
 };
