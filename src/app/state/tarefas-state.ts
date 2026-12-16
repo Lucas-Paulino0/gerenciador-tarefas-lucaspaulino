@@ -10,7 +10,7 @@ const hoje = dataDeHoje();
 
 const tarefasIniciais: Tarefa[] = [
   {
-    id: exemplo-1,
+    id: 'exemplo-1',
     titulo: 'Estudar Signals no Angular',
     descricao: 'Seção 9 do curso: signal, computed e effect.',
     prioridade: Prioridade.Alta,
@@ -19,7 +19,7 @@ const tarefasIniciais: Tarefa[] = [
     prazo: hoje,
   },
   {
-    id: exemplo-2,
+    id: 'exemplo-2',
     titulo: 'Revisar a entrega da Semana 4',
     descricao: 'Conferir o design system antes de reaproveitar no Gerenciador.',
     prioridade: Prioridade.Media,
@@ -28,7 +28,7 @@ const tarefasIniciais: Tarefa[] = [
     prazo: somarDias(hoje, -2),
   },
   {
-    id: exemplo-3,
+    id: 'exemplo-3',
     titulo: 'Configurar o Tailwind no projeto',
     descricao: 'Usar o mesmo tema da Semana 4.',
     prioridade: Prioridade.Baixa,
@@ -37,7 +37,7 @@ const tarefasIniciais: Tarefa[] = [
     prazo: null,
   },
   {
-    id: exemplo-4,
+    id: 'exemplo-4',
     titulo: 'Gravar o vídeo da Semana 5',
     descricao: 'Até 5 minutos, com a visão única e a localização no código.',
     prioridade: Prioridade.Alta,
