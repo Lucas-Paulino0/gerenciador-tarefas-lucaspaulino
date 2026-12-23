@@ -48,10 +48,6 @@ O selo de prazo agora conta **dias úteis**, descontando fins de semana e os fer
 - **API de feriados em vez de JSON Server:** o GitHub Pages só serve arquivos estáticos, e o JSON Server precisa de um servidor rodando. Uma API pública funciona no site publicado e, ligada aos prazos, virou parte da regra de negócio.
 - **Componentes OnPush (padrão do Angular 22):** a tela só atualiza quando um signal muda. Por isso o `CampoErro` transforma os eventos do campo (`control.events`) em signal.
 
-### Dificuldades encontradas (Semana 06)
-
-- [Uma dificuldade sua]
-- [Produtividade nesta semana]
 
 ## Semana 05 - Angular Pt.1 (v1)
 
