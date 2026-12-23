@@ -1,7 +1,11 @@
 @import 'tailwindcss';
 
-/* Design system da Semana 4 (mesmos tokens) */
-@theme {
+/* Tema escuro por classe: a classe "dark" no <html> (posta pelo TemaService) ativa o dark: */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design system da Semana 4. Os neutros apontam para variáveis CSS,
+   que mudam de valor no tema escuro: o site inteiro troca de cor sem repetir classes. */
+@theme inline {
   --color-marca-50: #eef2ff;
   --color-marca-100: #e0e7ff;
   --color-marca-300: #a5b4fc;
@@ -10,11 +14,11 @@
   --color-marca-600: #4f46e5;
   --color-marca-700: #4338ca;
 
-  --color-fundo: #f7f8fc;
-  --color-superficie: #ffffff;
-  --color-tinta: #1f2430;
-  --color-suave: #5b6275;
-  --color-borda: #e3e6ef;
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-tinta: var(--tinta);
+  --color-suave: var(--suave);
+  --color-borda: var(--borda);
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-titulo: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
@@ -24,13 +28,30 @@
   --radius-componente: 0.75rem;
 }
 
+:root {
+  --fundo: #f7f8fc;
+  --superficie: #ffffff;
+  --tinta: #1f2430;
+  --suave: #5b6275;
+  --borda: #e3e6ef;
+  color-scheme: light;
+}
+
+:root.dark {
+  --fundo: #12141c;
+  --superficie: #1b1e29;
+  --tinta: #e6e8ef;
+  --suave: #a4abbd;
+  --borda: #2c3040;
+  color-scheme: dark;
+}
+
 @layer base {
   body {
-    @apply bg-fundo font-sans text-tinta antialiased;
+    @apply bg-fundo font-sans text-tinta antialiased transition-colors;
   }
 }
 
-/* Componentes do design system da Semana 4 */
 @layer components {
   .btn {
     @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-componente px-5 py-2.5 font-semibold transition
@@ -41,17 +62,24 @@
     @apply px-3 py-1.5 text-sm;
   }
   .btn-primario {
-    @apply bg-marca-600 text-white hover:bg-marca-700;
+    @apply bg-marca-600 text-white hover:bg-marca-700 dark:bg-marca-400 dark:text-fundo dark:hover:bg-marca-300;
   }
   .btn-contorno {
-    @apply border border-borda bg-superficie text-marca-600 hover:border-marca-400;
+    @apply border border-borda bg-superficie text-marca-600 hover:border-marca-400 dark:text-marca-300;
   }
   .card {
     @apply rounded-componente border border-borda bg-superficie p-card;
   }
+  .card.atrasada {
+    @apply border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/40;
+  }
   .input {
     @apply w-full rounded-componente border border-borda bg-superficie px-3.5 py-2.5 text-tinta placeholder:text-suave
-      focus:border-marca-500 focus:outline-3 focus:outline-marca-500/30;
+      focus:border-marca-500 focus:outline-3 focus:outline-marca-500/30
+      aria-invalid:border-red-500;
+  }
+  .input.ng-invalid.ng-touched {
+    @apply border-red-500;
   }
   .rotulo {
     @apply mb-1.5 block text-sm font-medium;
@@ -63,15 +91,15 @@
     @apply bg-fundo text-suave ring-1 ring-borda;
   }
   .badge-marca {
-    @apply bg-marca-50 text-marca-700;
+    @apply bg-marca-50 text-marca-700 dark:bg-marca-700/30 dark:text-marca-300;
   }
   .badge-alerta {
-    @apply bg-amber-100 text-amber-800;
+    @apply bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300;
   }
   .badge-perigo {
-    @apply bg-red-100 text-red-700;
+    @apply bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300;
   }
   .badge-sucesso {
-    @apply bg-green-100 text-green-800;
+    @apply bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300;
   }
 }

@@ -1,69 +1,63 @@
-import { Component, computed, signal } from '@angular/core';
-import { FiltroStatus, NovaTarefa, Status } from '../../models/tarefa';
+import { Component, Input, computed, inject, signal } from '@angular/core';
 import { FiltroStatusComponent } from '../../components/filtro-status/filtro-status';
+import { ProximosFeriados } from '../../components/proximos-feriados/proximos-feriados';
 import { TarefaForm } from '../../components/tarefa-form/tarefa-form';
 import { TarefaItem } from '../../components/tarefa-item/tarefa-item';
-import { alternarConclusao, criarTarefa, removerTarefa, resumo, tarefas } from '../../state/tarefas-state';
-import { calcularSituacao } from '../../utils/prazo';
+import { FiltroStatus, NovaTarefa } from '../../models/tarefa';
+import { FeriadoService } from '../../services/feriado.service';
+import { TarefaService } from '../../services/tarefa.service';
 
-// Página da rota "/tarefas": junta o formulário, o filtro e a lista.
+// Página da rota /tarefas. Liga os componentes aos services; a regra de negócio fica nos services.
 @Component({
   selector: 'app-lista',
-  imports: [TarefaForm, FiltroStatusComponent, TarefaItem],
+  imports: [TarefaForm, FiltroStatusComponent, TarefaItem, ProximosFeriados],
   template: `
-    <section class="space-y-6">
-      <app-tarefa-form (criar)="aoCriar($event)" />
+    @if (aviso === 'tarefa-nao-encontrada') {
+      <p class="mb-6 rounded-componente bg-amber-100 p-4 text-amber-900 dark:bg-amber-950 dark:text-amber-200" role="status">
+        A tarefa que você tentou abrir não existe mais. Você voltou para a lista.
+      </p>
+    }
 
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-suave">
-          {{ resumo().total }} tarefas · {{ resumo().pendentes }} pendentes · {{ resumo().concluidas }} concluídas
-        </p>
-        <app-filtro-status [(filtro)]="filtro" />
-      </div>
+    <div class="grid gap-6 lg:grid-cols-[1fr_17rem]">
+      <section class="min-w-0 space-y-6">
+        <app-tarefa-form class="block" (salvar)="aoCriar($event)" />
 
-      <ul class="space-y-3">
-        @for (tarefa of tarefasVisiveis(); track tarefa.id) {
-          <li>
-            <app-tarefa-item [tarefa]="tarefa" (concluir)="aoConcluir($event)" (remover)="aoRemover($event)" />
-          </li>
-        } @empty {
-          <li class="card text-center text-suave">Nenhuma tarefa neste filtro.</li>
-        }
-      </ul>
-    </section>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-sm text-suave">
+            {{ resumo().total }} tarefas · {{ resumo().pendentes }} pendentes ·
+            {{ resumo().concluidas }} concluídas · {{ resumo().atrasadas }} atrasadas
+          </p>
+          <app-filtro-status [(filtro)]="filtro" />
+        </div>
+
+        <ul class="space-y-3">
+          @for (tarefa of tarefasVisiveis(); track tarefa.id) {
+            <li>
+              <app-tarefa-item [tarefa]="tarefa" [feriados]="feriados()"
+                               (concluir)="tarefas.alternarConclusao($event)" (remover)="tarefas.remover($event)" />
+            </li>
+          } @empty {
+            <li class="card text-center text-suave">Nenhuma tarefa neste filtro.</li>
+          }
+        </ul>
+      </section>
+
+      <app-proximos-feriados />
+    </div>
   `,
 })
 export class Lista {
-  protected readonly resumo = resumo;
+  // Query param ?aviso=... chega como @Input (withComponentInputBinding). Vem do guard.
+  @Input() aviso?: string;
 
-  // Estado local da página com Signal: qual filtro está selecionado.
+  protected readonly tarefas = inject(TarefaService);
+  protected readonly feriados = inject(FeriadoService).porData;
+  protected readonly resumo = this.tarefas.resumo;
+
   protected readonly filtro = signal<FiltroStatus>('todas');
-
-  // computed: a lista visível se atualiza sozinha quando o filtro ou as tarefas mudam.
-  protected readonly tarefasVisiveis = computed(() => {
-    const filtro = this.filtro();
-    return tarefas().filter((tarefa) => {
-      switch (filtro) {
-        case 'todas':
-          return true;
-        case 'atrasadas':
-          return calcularSituacao(tarefa) === 'atrasada';
-        case Status.Pendente:
-        case Status.Concluida:
-          return tarefa.status === filtro;
-      }
-    });
-  });
+  protected readonly tarefasVisiveis = computed(() => this.tarefas.filtrar(this.filtro()));
 
   protected aoCriar(nova: NovaTarefa): void {
-    criarTarefa(nova);
-  }
-
-  protected aoConcluir(id: string): void {
-    alternarConclusao(id);
-  }
-
-  protected aoRemover(id: string): void {
-    removerTarefa(id);
+    this.tarefas.criar(nova);
   }
 }
